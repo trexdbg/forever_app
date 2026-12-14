@@ -36,3 +36,27 @@ test('pages are discoverable from guide library and sitemap with reciprocal alte
  }
  for(const other of pages)assert.ok(sitemap.includes('hreflang="'+other.lang+'" href="'+other.url+'"'));
 });
+
+
+test("December 11 alchemy update keeps recipe deltas separate from full recipes and both locales linked",()=>{
+ const source="https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-11-2026";
+ for(const [path,hub,link] of [
+  ["en/guides/potion-recipes/index.html","en/guides/forever-alchemy/index.html","/en/guides/potion-recipes/#alchemy-december-hotfix"],
+  ["guides/recettes-potions/index.html","guides/alchimie-forever/index.html","/guides/recettes-potions/#alchemy-december-hotfix"]
+ ]){
+  const html=read(path);
+  const section=html.match(/<section id="alchemy-december-hotfix">([\s\S]+?)<\/section>/)[1];
+  assert.equal((section.match(/<tr><th scope="row">/g)||[]).length,26);
+  assert.match(section,/Gromsblood: 30 → 20 · Stonescale Oil: 10 → 6/);
+  assert.match(section,/Dreamfoil: 3 → 2 · Icecap: 2 → 1/);
+  assert.match(section,/Imbued Vial → Crystal Vial/);
+  assert.match(section,/60 minutes/);
+  assert.ok(section.includes(source));
+  assert.ok(read(hub).includes(link));
+  for(const p of [path,hub]){
+   const graph=JSON.parse(read(p).match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"];
+   assert.equal(graph.find(x=>x["@type"]==="Article").dateModified,"2026-12-14");
+   assert.ok(graph.find(x=>x["@type"]==="Article").citation.includes(source));
+  }
+ }
+});
