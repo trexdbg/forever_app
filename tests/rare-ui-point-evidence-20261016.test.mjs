@@ -49,7 +49,7 @@ test("community-documented new Forever rares do not get a false Classic-only or 
  assert.equal(french.hasForeverLocation(classic),false);
 });
 
-test("all 349 scoped coordinates are labeled only from their matching individual evidence",()=>{
+test("all 351 scoped coordinates are labeled only from their matching individual evidence",()=>{
  const scoped=data.rares.filter(r=>r.beta_level30_in_scope);
  let documented=0,indicative=0;
  for(const rare of scoped){
@@ -65,7 +65,7 @@ test("all 349 scoped coordinates are labeled only from their matching individual
    }
   }
  }
- assert.equal(documented,41);
+ assert.equal(documented,43);
  assert.equal(indicative,308);
 });
 
@@ -85,8 +85,8 @@ test("selected coordinate drives /way and source; both languages load the same e
 });
 
 
-test("mixed-source Barrens waypoints keep Classic and Forever labels separate",()=>{
-  for(const id of ["5831","5828"]){
+test("mixed-source Barrens and Mulgore waypoints keep Classic and Forever labels separate",()=>{
+  for(const id of ["5831","5828","5807"]){
     const rare=data.rares.find(r=>r.id===id);
     assert.equal(english.pointLabel(rare,0),"Classic");
     for(let i=1;i<rare.points.length;i++){
