@@ -17,10 +17,10 @@ test("legacy 150 rares retain provenance; 11 newly evidenced exact-level Forever
   const report=auditRareLocations(db);
   assert.deepEqual(report.issues,[]);
   assert.equal(report.counts.scoped,161);
-  assert.equal(report.counts.points,349);
+  assert.equal(report.counts.points,351);
   assert.equal(report.counts.classic_indicative,308);
   assert.equal(report.counts.classic_sourced,17);
-  assert.equal(report.counts.forever_documented,41);
+  assert.equal(report.counts.forever_documented,43);
   assert.equal(report.counts.forever_confirmed,0);
   assert.equal(report.counts.without_points,6);
   assert.equal(report.counts.instance_without_points,4);
@@ -118,4 +118,29 @@ test("Barrens rare waypoints retain independent Classic and Forever community ev
     }
   }
   assert.deepEqual(auditRareLocations(db).issues,[]);
+});
+
+
+test("The Rake: two secondary Forever sightings, no promotion of timer or Classic loot",()=>{
+ const r=db.rares.find(x=>x.id==="5807");
+ assert.deepEqual(r.points,[[51.5,27.5],[51.9,27.3],[49.1,25.4]]);
+ assert.equal(r.coordinate_status,"mixed_sources");
+ assert.equal(r.seen_forever,false);
+ assert.equal(r.point_evidence[0].evidence_level,"unverified");
+ for(const p of r.point_evidence.slice(1)){
+  assert.equal(p.evidence_level,"documented_forever");
+  assert.equal(p.observed_build,"unknown");
+  assert.equal(p.evidence_url,"https://forever.wowfun.fyi/en/tames/the-rake/");
+ }
+ assert.equal(r.respawn_min_hours,0.5);
+ assert.equal(r.respawn_max_hours,1.5);
+ assert.equal(r.loot[0].evidence_level,"classic_reference");
+ for(const [path,prefix] of [["en/guides/rare-5807-spawn-loot/index.html","/en"],["guides/rare-5807-position-loot/index.html",""]]){
+  const html=readFileSync(new URL("../"+path,import.meta.url),"utf8");
+  for(const [x,y] of r.points)assert.ok(html.includes(x.toFixed(1)+" / "+y.toFixed(1)),path);
+  assert.ok(html.includes(prefix+"/rare/?rare=5807&amp;level=all"));
+  assert.match(html,/30–90 minutes/);
+  const a=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])["@graph"].find(x=>x["@type"]==="Article");
+  assert.equal(a.dateModified,"2026-12-14");
+ }
 });
