@@ -44,3 +44,28 @@ test("indexed faction sellers and current 25-vendor coverage are reflected witho
   assert.ok(html.includes("25"),p+" corrected local catalogue count");
  }
 });
+
+
+test("Merchant Favor guide reflects the official December 8 writ changes in both locales",()=>{
+ const source="https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-11-2026/2403040?page=2";
+ for(const path of ["en/guides/merchants-favor-commerce-authority/index.html","guides/faveur-marchands-autorite-commerciale/index.html"]){
+  const html=read(path);
+  const section=html.match(/<section id="favor-december-hotfix">([\s\S]+?)<\/section>/)?.[1];
+  assert.ok(section,path);
+  assert.match(section,/one-time quests, not daily quests|ne sont plus quotidiennes/);
+  assert.match(section,/175<\/td>/);
+  assert.match(section,/225<\/td>/);
+  assert.match(section,/300<\/td>/);
+  assert.match(section,/<td>20<\/td>/);
+  assert.match(section,/<td>35<\/td>/);
+  for(const name of ["You're Hired!","Shipping Label","Special Deliveries","Dokimi","Marcy Baker"])assert.ok(section.includes(name));
+  assert.match(section,/25 (Merchant’s Favor|points de faveur)/);
+  assert.match(section,/30 (Merchant’s Favor|points de faveur)/);
+  assert.ok(section.includes(source));
+  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  const article=graph.find(x=>x["@type"]==="Article");
+  assert.equal(article.dateModified,"2026-12-14");
+  assert.ok(article.citation.includes(source));
+  if(path.startsWith("en/"))assert.doesNotMatch(html,/<td>(Enchantement|Cuisine|Alchimie|Forge|Ingénierie)<\/td>/);
+ }
+});
